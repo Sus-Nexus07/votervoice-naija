@@ -40,17 +40,25 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="pt-8 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between text-xs text-[#64748B] gap-2">
-        <div>
-          &copy; 2026 VoterVoice Naija. Built for the #AI4Elections Initiative (Rise Networks &amp; Partners).
+      <footer className="pt-8 border-t border-gray-200 flex flex-col gap-3 text-xs text-[#475569]">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
+          <div>
+            &copy; 2026 VoterVoice Naija. Built for the #AI4Elections Initiative (Rise Networks &amp; Partners).
+          </div>
+          <div className="flex gap-4">
+            <span>Zero-Internet Telephony</span>
+            <span>•</span>
+            <span>Hausa / Yoruba / Igbo / Pidgin</span>
+            <span>•</span>
+            <span>PWD Assistive Tech</span>
+          </div>
         </div>
-        <div className="flex gap-4">
-          <span>Zero-Internet Telephony</span>
-          <span>•</span>
-          <span>Hausa / Yoruba / Igbo / Pidgin</span>
-          <span>•</span>
-          <span>PWD Assistive Tech</span>
-        </div>
+        <p
+          role="note"
+          className="text-center sm:text-left text-[#334155] font-medium"
+        >
+          Independent hackathon prototype. Not affiliated with or endorsed by INEC. Sandbox demo: no live USSD code or toll-free number.
+        </p>
       </footer>
     </main>
   );
