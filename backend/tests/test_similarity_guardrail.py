@@ -3,6 +3,8 @@ Similarity Cutoff (0.65), Explicit Fallback & Statutory Citation Enforcement Tes
 Branch: feat/similarity-cutoff-citations
 """
 
+import csv
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -20,6 +22,7 @@ from backend.main import (
     format_cited_answer,
     is_partisan_query,
     load_csv_corpus_utterances,
+    normalize_text,
     retrieve_verified_intents,
 )
 
@@ -189,3 +192,26 @@ def test_similarity_threshold_is_configurable():
             res = client.post("/api/query", json={"query": "bvas threshold test", "language": "en"})
     assert res.status_code == 200
     assert res.json()["results"][0]["fallback"] is True
+
+
+def test_normalize_text_deterministic_ascii_folding():
+    """Normalization must fold accents/Hausa hooks, strip punctuation, and collapse whitespace."""
+    raw = "  Zaɓe   na  2:30 PM — ƙuri'a & Café?!  "
+    assert normalize_text(raw) == "zabe na 230pm kuri a cafe"
+    assert normalize_text(raw) == normalize_text(raw)
+
+
+def test_query_examples_never_appear_in_response_answers():
+    """query_examples.csv is for matching only; none of its text/metadata may appear in answers."""
+    examples_path = Path(__file__).resolve().parents[1] / "data" / "query_examples.csv"
+    assert examples_path.exists()
+    with examples_path.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) > 0
+    for row in rows:
+        res = client.post("/api/query", json={"query": row["text"], "language": row["language"]})
+        assert res.status_code == 200
+        for item in res.json()["results"]:
+            assert row["text"] not in item["answer"]
+            assert row["source"] not in item["answer"]
+            assert row["review_status"] not in item["answer"]
