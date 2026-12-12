@@ -19,6 +19,7 @@ interface UssdState {
 }
 
 const SERVICE_CODE = '*384*24#';
+export const SIMULATED_CALL_LABEL = 'Simulated 0800 call (demo, not a live number)';
 // This is synthetic simulator data, never a real caller's phone number.
 const SIMULATOR_PHONE_NUMBER = '+2348000000000';
 const REQUEST_TIMEOUT_MS = 15000;
@@ -538,13 +539,13 @@ export default function PhoneSimulator() {
                           : 'SYNTHESIZED VOICE'
                         : voiceState.status === 'error'
                           ? 'AUDIO UNAVAILABLE'
-                          : 'CONNECTED (0800)'}
+                          : 'SIMULATED 0800 AUDIO'}
                   </span>
                   <span>{Math.floor(callDuration / 60)}:{(callDuration % 60).toString().padStart(2, '0')}</span>
                 </div>
                 <div className="text-[11px] font-bold mt-2 text-[#0F172A] leading-tight">
                   <span className="block text-[9px] uppercase tracking-wide mb-0.5">Transcript:</span>
-                  {voiceState.errorMessage ?? (voiceState.promptText || 'Voice call connected.')}
+                  {voiceState.errorMessage ?? (voiceState.promptText || SIMULATED_CALL_LABEL)}
                 </div>
               </div>
             </div>
@@ -713,6 +714,7 @@ export default function PhoneSimulator() {
           <button
             type="button"
             onClick={launchVoice}
+            aria-label={SIMULATED_CALL_LABEL}
             className={`w-full text-left p-3 rounded-xl border-2 flex items-center justify-between gap-3 transition-colors motion-reduce:transition-none min-h-14 min-w-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] ${
               highContrast
                 ? 'bg-[#FAFBF9] text-[#0F172A] border-[#0F172A] hover:bg-[#0F172A] hover:text-[#FAFBF9]'
@@ -720,10 +722,10 @@ export default function PhoneSimulator() {
             }`}
           >
             <span>
-              <span className="block text-xs font-bold">Dial 0800 Toll-Free Audio</span>
+              <span className="block text-xs font-bold">{SIMULATED_CALL_LABEL}</span>
               <span className={`block text-[11px] ${highContrast ? 'text-current' : 'text-[#0A5A38]'}`}>Plays /audio/ prompts with synthesized voice fallback</span>
             </span>
-            <span className={`text-xs font-bold whitespace-nowrap ${highContrast ? 'text-current' : 'text-[#0A5A38]'}`}>Call →</span>
+            <span className={`text-xs font-bold whitespace-nowrap ${highContrast ? 'text-current' : 'text-[#0A5A38]'}`}>Demo →</span>
           </button>
 
           <button

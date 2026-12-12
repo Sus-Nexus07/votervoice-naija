@@ -22,16 +22,17 @@ export interface VoicePlaybackState {
 }
 
 /**
- * Single manifest for 0800 toll-free voice prompts.
- * Expected asset format: 10 high-clarity MP3 clips (~15-20s each) in Hausa and Nigerian Pidgin
- * placed in `frontend/public/audio/`. No filenames are fabricated prior to asset delivery.
+ * Single manifest for simulated 0800 audio prompts (demo only, not a live toll-free number).
+ * Expected asset format: MP3 clips in `frontend/public/audio/{intent_id}_{lang}.mp3`.
+ * No filenames are fabricated prior to asset delivery.
  */
 export const VOICE_AUDIO_MANIFEST: Record<'welcome', VoiceAudioPrompt> = {
   welcome: {
     id: 'welcome',
     audioPath: null,
-    promptText: 'Welcome to VoterVoice Naija. Voice prompts will be connected using the approved audio files.',
+    promptText: 'Welcome to VoterVoice Naija. Simulated 0800 audio demo (not a live number).',
     assetStatus: 'pending-asset',
+    language: 'en',
   },
 };
 
