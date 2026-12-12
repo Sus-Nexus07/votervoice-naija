@@ -341,3 +341,71 @@ def test_health_check_reports_redis_status():
     assert data["status"] == "ok"
     assert "redis" in data
     assert "timestamp" in data
+
+
+def test_security_headers_present_on_api_responses():
+    """Verify baseline defensive security headers are attached to API responses."""
+    res = client.get("/health")
+    assert res.status_code == 200
+    assert res.headers.get("x-content-type-options") == "nosniff"
+    assert res.headers.get("x-frame-options") == "DENY"
+    assert res.headers.get("referrer-policy") == "no-referrer"
+
+
+def test_docs_and_openapi_disabled_in_production_and_enabled_in_development():
+    """Verify /docs, /redoc, and /openapi.json are disabled when ENVIRONMENT=production."""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    # Development (current process) exposes OpenAPI docs
+    assert client.get("/docs").status_code == 200
+    assert client.get("/redoc").status_code == 200
+    assert client.get("/openapi.json").status_code == 200
+
+    # Production (isolated subprocess so module singletons are not reloaded)
+    repo_root = str(Path(__file__).resolve().parents[2])
+    env = {**os.environ, "ENVIRONMENT": "production", "PYTHONPATH": repo_root}
+    code = (
+        "from fastapi.testclient import TestClient; "
+        "from backend.main import app; "
+        "c = TestClient(app); "
+        "assert c.get('/docs').status_code == 404; "
+        "assert c.get('/redoc').status_code == 404; "
+        "assert c.get('/openapi.json').status_code == 404"
+    )
+    subprocess.run([sys.executable, "-c", code], env=env, cwd=repo_root, check=True)
+
+
+def test_rate_limit_on_query_and_voice_endpoints():
+    """Verify /api/query and /api/voice enforce 120 req/min per client IP."""
+    query_ip = "198.51.100.201"
+    for _ in range(120):
+        res = client.post(
+            "/api/query",
+            json={"query": "What is Form EC8A?", "language": "en"},
+            headers={"X-Forwarded-For": query_ip},
+        )
+        assert res.status_code == 200
+    throttled_q = client.post(
+        "/api/query",
+        json={"query": "What is Form EC8A?", "language": "en"},
+        headers={"X-Forwarded-For": query_ip},
+    )
+    assert throttled_q.status_code == 429
+
+    voice_ip = "198.51.100.202"
+    for _ in range(120):
+        res = client.post(
+            "/api/voice",
+            data={"sessionId": "v-rl", "callerNumber": "+2348000000000", "isActive": "1"},
+            headers={"X-Forwarded-For": voice_ip},
+        )
+        assert res.status_code == 200
+    throttled_v = client.post(
+        "/api/voice",
+        data={"sessionId": "v-rl", "callerNumber": "+2348000000000", "isActive": "1"},
+        headers={"X-Forwarded-For": voice_ip},
+    )
+    assert throttled_v.status_code == 429
