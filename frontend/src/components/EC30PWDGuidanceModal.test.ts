@@ -96,4 +96,14 @@ describe('EC30PWDGuidanceModal (PR 9)', () => {
     assert.equal(getStepTabIndex(true), 0);
     assert.equal(getStepTabIndex(false), -1);
   });
+
+  it('does not include unsourced priority voting claims', () => {
+    assert.equal(EC30PWD_PWD_CONTEXT.toLowerCase().includes('priority voting'), false);
+    for (const step of EC30PWD_GUIDANCE_STEPS) {
+      assert.equal(step.summary.toLowerCase().includes('priority voting'), false);
+      for (const kp of step.keyPoints) {
+        assert.equal(kp.toLowerCase().includes('priority voting'), false);
+      }
+    }
+  });
 });

@@ -27,7 +27,7 @@ export const EC30PWD_DISCLAIMER =
   'Simplified educational visual guide based on published INEC voter-education material, not the official physical EC30 PWD poster.';
 
 export const EC30PWD_PWD_CONTEXT =
-  'The EC30 PWD written-instruction poster is an assistive resource for hearing-impaired voters. Priority voting and appropriate assistive materials are provided for voters with disabilities.';
+  'The EC30 PWD written-instruction poster is an assistive resource for hearing-impaired voters. Appropriate assistive materials are provided for voters with disabilities.';
 
 export const EC30PWD_GUIDANCE_STEPS: EC30PWDStep[] = [
   {
@@ -40,7 +40,7 @@ export const EC30PWD_GUIDANCE_STEPS: EC30PWDStep[] = [
     keyPoints: [
       'Present your physical PVC at your registered polling unit.',
       'BVAS biometric accreditation uses fingerprints; facial recognition is used if fingerprint capture fails.',
-      'Priority voting and appropriate assistive materials are provided for voters with disabilities.',
+      'Appropriate assistive materials are provided for voters with disabilities.',
     ],
   },
   {
@@ -164,7 +164,7 @@ function StepIllustration({ stepId, highContrast }: { stepId: EC30PWDStep['id'];
 
   if (stepId === 'accreditation') {
     return (
-      <svg viewBox="0 0 280 110" className="w-full h-28" aria-hidden="true">
+      <svg viewBox="0 0 280 110" className="w-full h-28" role="img" aria-label="Illustration of a PVC card followed by a BVAS biometric verification device">
         <rect x="16" y="16" width="84" height="78" rx="8" fill={cardBg} stroke={stroke} strokeWidth="2.5" />
         <rect x="28" y="28" width="24" height="24" rx="4" fill={subtleBg} stroke={accent} strokeWidth="2" />
         <line x1="28" y1="64" x2="84" y2="64" stroke={stroke} strokeWidth="2.5" strokeLinecap="round" />
@@ -184,7 +184,7 @@ function StepIllustration({ stepId, highContrast }: { stepId: EC30PWDStep['id'];
 
   if (stepId === 'thumbprinting') {
     return (
-      <svg viewBox="0 0 280 110" className="w-full h-28" aria-hidden="true">
+      <svg viewBox="0 0 280 110" className="w-full h-28" role="img" aria-label="Illustration of a ballot paper with a thumbprint placed cleanly inside one party box">
         <rect x="64" y="12" width="152" height="86" rx="8" fill={cardBg} stroke={stroke} strokeWidth="2.5" />
         <rect x="78" y="24" width="124" height="26" rx="4" fill={subtleBg} stroke={accent} strokeWidth="2" />
         <rect x="86" y="30" width="16" height="14" rx="2" fill="none" stroke={stroke} strokeWidth="1.5" />
@@ -197,7 +197,7 @@ function StepIllustration({ stepId, highContrast }: { stepId: EC30PWDStep['id'];
 
   if (stepId === 'secrecy') {
     return (
-      <svg viewBox="0 0 280 110" className="w-full h-28" aria-hidden="true">
+      <svg viewBox="0 0 280 110" className="w-full h-28" role="img" aria-label="Illustration of a private voting cubicle">
         <path d="M74 96 V20 H206 V96" fill={subtleBg} stroke={stroke} strokeWidth="3" strokeLinejoin="round" />
         <rect x="108" y="38" width="64" height="44" rx="6" fill={cardBg} stroke={accent} strokeWidth="2.5" />
         <text x="140" y="64" textAnchor="middle" fontSize="10" fontWeight="bold" fill={stroke}>
@@ -209,7 +209,7 @@ function StepIllustration({ stepId, highContrast }: { stepId: EC30PWDStep['id'];
 
   if (stepId === 'folding') {
     return (
-      <svg viewBox="0 0 280 110" className="w-full h-28" aria-hidden="true">
+      <svg viewBox="0 0 280 110" className="w-full h-28" role="img" aria-label="Illustration of a ballot paper being folded vertically inward">
         <rect x="40" y="14" width="84" height="82" rx="6" fill={cardBg} stroke={stroke} strokeWidth="2.5" />
         <line x1="82" y1="14" x2="82" y2="96" stroke={accent} strokeWidth="2" strokeDasharray="4 3" />
         <path d="M138 55 H168" stroke={accent} strokeWidth="3.5" strokeLinecap="round" />
@@ -221,7 +221,7 @@ function StepIllustration({ stepId, highContrast }: { stepId: EC30PWDStep['id'];
   }
 
   return (
-    <svg viewBox="0 0 280 110" className="w-full h-28" aria-hidden="true">
+    <svg viewBox="0 0 280 110" className="w-full h-28" role="img" aria-label="Illustration of a folded ballot paper being dropped into a ballot box">
       <rect x="92" y="40" width="96" height="58" rx="8" fill={cardBg} stroke={stroke} strokeWidth="2.5" />
       <rect x="114" y="46" width="52" height="7" rx="3" fill={accent} />
       <rect x="128" y="12" width="24" height="32" rx="4" fill={subtleBg} stroke={stroke} strokeWidth="2" />
@@ -342,7 +342,7 @@ export default function EC30PWDGuidanceModal({
           <div>
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
               <Eye className="w-4 h-4" aria-hidden="true" />
-              <span>Digital Form EC30PWD • Visual Voting Guide</span>
+              <span>Voter Education Visual Guide (Inspired by EC30 PWD)</span>
             </div>
             <h2 id="ec30pwd-guidance-title" className="text-lg sm:text-xl font-extrabold mt-1">
               Step {currentStep.stepNumber} of {totalSteps}: {currentStep.title}
@@ -397,7 +397,7 @@ export default function EC30PWDGuidanceModal({
                   selected
                     ? highContrast
                       ? 'bg-[#FAFBF9] text-[#0F172A] border-[#FAFBF9] focus-visible:outline-[#FAFBF9]'
-                      : 'bg-[#008751] text-white border-[#008751] focus-visible:outline-[#0F172A]'
+                      : 'bg-[#0A5A38] text-white border-[#0A5A38] focus-visible:outline-[#0F172A]'
                     : highContrast
                       ? 'bg-[#0F172A] text-[#FAFBF9] border-[#FAFBF9]/60 hover:border-[#FAFBF9] focus-visible:outline-[#FAFBF9]'
                       : 'bg-white text-[#0F172A] border-gray-300 hover:border-[#0F172A] focus-visible:outline-[#0F172A]'

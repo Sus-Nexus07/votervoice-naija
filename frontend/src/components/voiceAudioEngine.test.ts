@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   createVoicePlaybackController,
+  resolveIntentAudioPath,
   resolveVoicePrompt,
   VOICE_AUDIO_MANIFEST,
   type AudioLike,
@@ -216,5 +217,29 @@ describe('voiceAudioEngine (PR 8)', () => {
 
     assert.equal(states.at(-1)?.status, 'error');
     assert.equal(states.at(-1)?.errorMessage, 'Browser speech playback failed.');
+  });
+
+  it('8. formats {intent_id}_{lang}.mp3 paths and skips Web Speech for pcm and ha prompts', () => {
+    assert.equal(resolveIntentAudioPath('bvas_accreditation_2026', 'ha'), '/audio/bvas_accreditation_2026_ha.mp3');
+    const states: VoicePlaybackState[] = [];
+    const speech = createMockSpeech();
+    const controller = createVoicePlaybackController({
+      getSpeechSynthesis: () => speech.synth,
+      createUtterance: speech.createUtterance,
+      onStateChange: (state) => states.push(state),
+    });
+
+    controller.play({
+      id: 'bvas-ha',
+      audioPath: null,
+      promptText: 'A karkashin Dokar Zabe ta 2026...',
+      assetStatus: 'pending-asset',
+      language: 'ha',
+    });
+
+    assert.equal(speech.getLastUtterance(), null);
+    assert.equal(states.at(-1)?.status, 'ended');
+    assert.equal(states.at(-1)?.source, 'none');
+    assert.equal(states.at(-1)?.promptText, 'A karkashin Dokar Zabe ta 2026...');
   });
 });

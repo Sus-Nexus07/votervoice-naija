@@ -11,6 +11,7 @@ export interface VoiceAudioPrompt {
   audioPath: string | null;
   promptText: string;
   assetStatus: 'pending-asset' | 'ready';
+  language?: 'en' | 'pcm' | 'ha';
 }
 
 export interface VoicePlaybackState {
@@ -33,6 +34,10 @@ export const VOICE_AUDIO_MANIFEST: Record<'welcome', VoiceAudioPrompt> = {
     assetStatus: 'pending-asset',
   },
 };
+
+export function resolveIntentAudioPath(intentId: string, lang: 'en' | 'pcm' | 'ha'): string {
+  return `/audio/${intentId}_${lang}.mp3`;
+}
 
 export function resolveVoicePrompt(key: string): VoiceAudioPrompt {
   if (key === 'welcome') {
@@ -112,6 +117,17 @@ export function createVoicePlaybackController<
 
   const speakFallback = (prompt: VoiceAudioPrompt, callGeneration: number) => {
     if (callGeneration !== generation) return;
+
+    // Never speak Pidgin or Hausa text with a non-matching browser voice; show transcript instead.
+    if (prompt.language === 'pcm' || prompt.language === 'ha') {
+      deps.onStateChange({
+        status: 'ended',
+        source: 'none',
+        promptText: prompt.promptText,
+        errorMessage: null,
+      });
+      return;
+    }
 
     const synth = deps.getSpeechSynthesis?.() ?? null;
     if (!synth || !deps.createUtterance) {

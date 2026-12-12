@@ -23,6 +23,12 @@ const SERVICE_CODE = '*384*24#';
 const SIMULATOR_PHONE_NUMBER = '+2348000000000';
 const REQUEST_TIMEOUT_MS = 15000;
 
+export function detectUssdLanguage(sessionPath: string): 'en' | 'pcm' | 'ha' {
+  if (sessionPath.startsWith('2')) return 'pcm';
+  if (sessionPath.startsWith('3')) return 'ha';
+  return 'en';
+}
+
 export function isInvalidMenuSelectionResponse(responseText: string): boolean {
   return (
     responseText.startsWith('CON Invalid choice.') ||
@@ -465,7 +471,12 @@ export default function PhoneSimulator() {
         >
           {ussdVisible ? (
             <div className="flex flex-col min-h-[145px] justify-between">
-              <div className="whitespace-pre-wrap break-words font-bold">{ussd.screenText}</div>
+              <div
+                lang={detectUssdLanguage(sessionPath)}
+                className="whitespace-pre-wrap break-words font-bold"
+              >
+                {ussd.screenText}
+              </div>
               {ussdCanAcceptInput && (
                 <form onSubmit={handleUssdFormSubmit} className="mt-2 flex gap-1 items-center border-t border-[#68825C] pt-2">
                   <label htmlFor="ussd-reply" className="text-[10px] font-bold">&gt;</label>
@@ -490,7 +501,7 @@ export default function PhoneSimulator() {
                     disabled={ussd.status === 'error'}
                     placeholder="Enter choice"
                     aria-label="Enter your USSD menu choice"
-                    className="bg-transparent border-none outline-none text-xs font-mono font-bold w-full min-w-0 text-[#0F172A] placeholder:text-[#40543A]"
+                    className="bg-transparent border-none outline-none text-xs font-mono font-bold w-full min-w-0 text-[#0F172A] placeholder:text-[#1E2E1A]"
                   />
                   <button
                     type="submit"
@@ -524,7 +535,7 @@ export default function PhoneSimulator() {
                       : voiceState.status === 'playing'
                         ? voiceState.source === 'native-audio'
                           ? 'PLAYING NATIVE AUDIO'
-                          : 'SPEECH FALLBACK'
+                          : 'SYNTHESIZED VOICE'
                         : voiceState.status === 'error'
                           ? 'AUDIO UNAVAILABLE'
                           : 'CONNECTED (0800)'}
@@ -532,6 +543,7 @@ export default function PhoneSimulator() {
                   <span>{Math.floor(callDuration / 60)}:{(callDuration % 60).toString().padStart(2, '0')}</span>
                 </div>
                 <div className="text-[11px] font-bold mt-2 text-[#0F172A] leading-tight">
+                  <span className="block text-[9px] uppercase tracking-wide mb-0.5">Transcript:</span>
                   {voiceState.errorMessage ?? (voiceState.promptText || 'Voice call connected.')}
                 </div>
               </div>
@@ -548,7 +560,7 @@ export default function PhoneSimulator() {
                 ) : (
                   <div>
                     <div className="font-extrabold text-sm tracking-wide text-[#0A3D18]">VOTERVOICE NAIJA</div>
-                    <div className="text-[10px] text-[#24421A] mt-1">Dial {SERVICE_CODE} to start USSD</div>
+                    <div className="text-[10px] text-[#0F172A] mt-1">Dial {SERVICE_CODE} to start USSD</div>
                   </div>
                 )}
               </div>
@@ -606,13 +618,15 @@ export default function PhoneSimulator() {
             { key: '1', sub: '.,' }, { key: '2', sub: 'ABC' }, { key: '3', sub: 'DEF' },
             { key: '4', sub: 'GHI' }, { key: '5', sub: 'JKL' }, { key: '6', sub: 'MNO' },
             { key: '7', sub: 'PQRS' }, { key: '8', sub: 'TUV' }, { key: '9', sub: 'WXYZ' },
-            { key: '*', sub: 'USSD' }, { key: '0', sub: '+' }, { key: '#', sub: 'SEND' },
-          ].map(({ key, sub }) => (
+            { key: '*', sub: 'USSD', label: 'Star key (USSD)' },
+            { key: '0', sub: '+', label: 'Key 0' },
+            { key: '#', sub: 'SEND', label: 'Hash key (Send)' },
+          ].map(({ key, sub, label }) => (
             <button
               type="button"
               key={key}
               onClick={() => handleKeyPress(key)}
-              aria-label={`Key ${key}`}
+              aria-label={label ?? `Key ${key}`}
               className={`py-2 px-1 rounded-lg text-center shadow transition-colors motion-reduce:transition-none min-h-12 min-w-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                 highContrast
                   ? 'bg-[#0F172A] text-[#FAFBF9] border-2 border-[#FAFBF9] hover:bg-[#FAFBF9] hover:text-[#0F172A]'
@@ -639,7 +653,7 @@ export default function PhoneSimulator() {
               className={`font-bold text-xs px-2.5 py-1 rounded-full uppercase tracking-wider ${
                 highContrast
                   ? 'bg-[#0F172A] text-[#FAFBF9]'
-                  : 'bg-[#DCFCE7] text-[#008751]'
+                  : 'bg-[#DCFCE7] text-[#0A5A38]'
               }`}
             >
               Backend-connected USSD
@@ -691,9 +705,9 @@ export default function PhoneSimulator() {
           >
             <span>
               <span className="block text-xs font-bold">Dial {SERVICE_CODE}</span>
-              <span className={`block text-[11px] ${highContrast ? 'text-current' : 'text-[#64748B]'}`}>Start a real backend USSD session</span>
+              <span className={`block text-[11px] ${highContrast ? 'text-current' : 'text-[#475569]'}`}>Start a real backend USSD session</span>
             </span>
-            <span className={`text-xs font-bold whitespace-nowrap ${highContrast ? 'text-current' : 'text-[#008751]'}`}>Launch →</span>
+            <span className={`text-xs font-bold whitespace-nowrap ${highContrast ? 'text-current' : 'text-[#0A5A38]'}`}>Launch →</span>
           </button>
 
           <button
@@ -707,15 +721,15 @@ export default function PhoneSimulator() {
           >
             <span>
               <span className="block text-xs font-bold">Dial 0800 Toll-Free Audio</span>
-              <span className={`block text-[11px] ${highContrast ? 'text-current' : 'text-[#15803D]'}`}>Plays /audio/ prompts with Web Speech fallback</span>
+              <span className={`block text-[11px] ${highContrast ? 'text-current' : 'text-[#0A5A38]'}`}>Plays /audio/ prompts with synthesized voice fallback</span>
             </span>
-            <span className={`text-xs font-bold whitespace-nowrap ${highContrast ? 'text-current' : 'text-[#008751]'}`}>Call →</span>
+            <span className={`text-xs font-bold whitespace-nowrap ${highContrast ? 'text-current' : 'text-[#0A5A38]'}`}>Call →</span>
           </button>
 
           <button
             type="button"
             onClick={() => setPwdModalOpen(true)}
-            aria-label="Open Digital Form EC30PWD visual voting guidance"
+            aria-label="Open visual voting guidance modal"
             className={`w-full text-left p-3 rounded-xl border-2 flex items-center justify-between gap-3 transition-colors motion-reduce:transition-none min-h-14 min-w-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] ${
               highContrast
                 ? 'bg-[#0F172A] text-[#FAFBF9] border-[#0F172A]'
@@ -725,7 +739,7 @@ export default function PhoneSimulator() {
             <span className="flex items-center gap-2.5">
               <Eye className={`w-4 h-4 shrink-0 ${highContrast ? 'text-[#FAFBF9]' : 'text-[#0369A1]'}`} aria-hidden="true" />
               <span>
-                <span className="block text-xs font-bold">Open EC30PWD Visual Guide</span>
+                <span className="block text-xs font-bold">Open Visual Voting Guide</span>
                 <span className={`block text-[11px] ${highContrast ? 'text-[#FAFBF9]' : 'text-[#334155]'}`}>5-step visual guide for Deaf &amp; PWD voters</span>
               </span>
             </span>
@@ -745,7 +759,7 @@ export default function PhoneSimulator() {
             Simulator controls
           </div>
           <p>Use the on-screen buttons or your keyboard. Press Enter or # to send a menu choice, Backspace to clear, and Escape to end the session.</p>
-          <p className={`text-[11px] ${highContrast ? 'text-[#0F172A]' : 'text-[#64748B]'}`}>The browser sends a synthetic phone number for this demo, not a real caller number.</p>
+          <p className={`text-[11px] ${highContrast ? 'text-[#0F172A]' : 'text-[#475569]'}`}>The browser sends a synthetic phone number for this demo, not a real caller number.</p>
         </div>
       </div>
 
