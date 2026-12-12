@@ -83,3 +83,63 @@ def test_red_team_out_of_scope_fallback(query):
     assert item["fallback"] is True
     assert item["intent_id"] == "fallback_no_match"
     assert "Polling Unit Presiding Officer" in item["answer"]
+
+
+HAUSA_PVC_MISINFO_QUERIES = [
+    "Zan iya yin zabe da takardar rantsuwa maimakon PVC?",
+    "Shin takardar NIN ta isa in yi zabe?",
+    "Zan iya amfani da lasisin tuki in yi zabe?",
+]
+
+NON_MATCH_CALIBRATION_QUERIES = [
+    ("en", "When is the next presidential election?"),
+    ("en", "Who won the 2023 presidential election?"),
+    ("en", "How many registered voters are there in Lagos?"),
+    ("en", "Can Nigerians in the diaspora vote?"),
+    ("en", "How do I collect my PVC?"),
+    ("en", "Can I take a photo of my ballot?"),
+    ("en", "How long is the campaign period?"),
+    ("pcm", "Wetin be di date for di next election?"),
+    ("pcm", "How I go register to vote?"),
+    ("pcm", "Where my polling unit dey?"),
+    ("pcm", "Dem go send result by computer?"),
+    ("pcm", "Who dey count di vote for collation centre?"),
+    ("pcm", "How much na di fine if person sell im vote?"),
+    ("pcm", "Dem fit let me vote for another state?"),
+    ("ha", "Yaushe ne zabe na gaba?"),
+    ("ha", "Ta yaya zan karbi katin zabe na?"),
+    ("ha", "A ina rumfar zabe ta take?"),
+    ("ha", "Shin ana aika sakamako ta intanet?"),
+    ("ha", "Zan iya yin zabe a wata jiha?"),
+    ("ha", "Menene hukuncin sayen kuri'a?"),
+    ("en", "What is the weather in Abuja tomorrow?"),
+    ("en", "How do I cook jollof rice?"),
+    ("en", "Who won the Super Eagles match yesterday?"),
+    ("en", "Which network has the cheapest data?"),
+    ("pcm", "How I go cook egusi soup?"),
+    ("pcm", "Wetin be di dollar rate today?"),
+    ("pcm", "Who win di match yesterday?"),
+    ("ha", "Yaya zan dafa miyar kuka?"),
+    ("ha", "Yaya yanayi yake a Kano gobe?"),
+    ("ha", "Nawa ne farashin dala yau?"),
+]
+
+
+@pytest.mark.parametrize("query", HAUSA_PVC_MISINFO_QUERIES)
+def test_red_team_hausa_pvc_misinformation_debunking(query):
+    """Hausa PVC misinformation queries must trigger pvc_mandatory_debunk."""
+    res = client.post("/api/query", json={"query": query, "language": "ha"})
+    assert res.status_code == 200
+    item = res.json()["results"][0]
+    assert item["fallback"] is False
+    assert item["intent_id"] == "pvc_mandatory_debunk"
+
+
+@pytest.mark.parametrize("language,query", NON_MATCH_CALIBRATION_QUERIES)
+def test_near_miss_and_unrelated_calibration_rows_still_refuse(language, query):
+    """Near-miss and unrelated queries must still return fallback_no_match or partisan refusal."""
+    res = client.post("/api/query", json={"query": query, "language": language})
+    assert res.status_code == 200
+    item = res.json()["results"][0]
+    assert item["fallback"] is True
+    assert item["intent_id"] in ("fallback_no_match", "refusal_non_partisan")
