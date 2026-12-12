@@ -18,7 +18,7 @@ export default function Home() {
             VoterVoice Naija
           </h1>
           <p className="text-xs text-[#475569] mt-0.5">
-            Inclusive, Multilingual &amp; Offline-Resilient Civic Technology for All Nigerians
+            Multilingual Civic Information Prototype &bull; USSD Sandbox Demo
           </p>
         </div>
 
@@ -46,9 +46,9 @@ export default function Home() {
             &copy; 2026 VoterVoice Naija. Built for the #AI4Elections Initiative (Rise Networks &amp; Partners).
           </div>
           <div className="flex gap-4">
-            <span>Zero-Internet Telephony</span>
+            <span>USSD Sandbox Demo</span>
             <span>•</span>
-            <span>Hausa / Yoruba / Igbo / Pidgin</span>
+            <span>English / Pidgin / Hausa</span>
             <span>•</span>
             <span>PWD Assistive Tech</span>
           </div>
