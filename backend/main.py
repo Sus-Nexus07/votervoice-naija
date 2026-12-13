@@ -279,7 +279,7 @@ app.add_middleware(
 # In-Memory Verified 2026 Knowledge Base (Statutory & INEC Ground Truth)
 # ---------------------------------------------------------------------------
 SCORER_NAME = "sparse_token_char4_cosine"
-SIMILARITY_THRESHOLD = float(os.getenv("SIMILARITY_THRESHOLD", "0.45"))
+SIMILARITY_THRESHOLD = float(os.getenv("SIMILARITY_THRESHOLD", "0.50"))
 EXPLICIT_FALLBACK_EN = (
     "I do not have verified official INEC information regarding this query. "
     "Please consult your Polling Unit Presiding Officer."
