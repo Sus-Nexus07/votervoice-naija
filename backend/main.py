@@ -175,6 +175,10 @@ class SlidingWindowRateLimiter:
         self._requests[client_id] = valid_ts
         return True
 
+    def reset(self) -> None:
+        """Clear tracked request windows (used by test fixtures)."""
+        self._requests.clear()
+
 rate_limiter = SlidingWindowRateLimiter(max_requests=30, window_seconds=60)
 
 class SessionManager:
@@ -983,7 +987,7 @@ async def voice_callback(
     dtmfDigits: Optional[str] = Form(None),
 ):
     client_ip = get_client_ip(request)
-    if client_ip != "testclient" and not rate_limiter.is_allowed(f"voice_ip:{client_ip}", max_requests=120):
+    if not rate_limiter.is_allowed(f"voice_ip:{client_ip}", max_requests=120):
         return Response(
             content='<Response><Say voice="en-US">Rate limit exceeded. Please redial shortly.</Say><Hangup/></Response>',
             media_type="application/xml",
@@ -1149,7 +1153,7 @@ async def voice_callback(
 @app.post("/api/query", response_model=QueryResponse)
 def query_knowledge_base(payload: QueryRequest, request: Request):
     client_ip = get_client_ip(request)
-    if client_ip != "testclient" and not rate_limiter.is_allowed(f"query_ip:{client_ip}", max_requests=120):
+    if not rate_limiter.is_allowed(f"query_ip:{client_ip}", max_requests=120):
         raise HTTPException(status_code=429, detail="Rate limit exceeded. Please try again shortly.")
     start = time.time()
     lang = payload.language if payload.language in ["en", "pcm", "ha"] else "en"
