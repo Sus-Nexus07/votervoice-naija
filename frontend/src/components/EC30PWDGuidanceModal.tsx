@@ -458,7 +458,7 @@ export default function EC30PWDGuidanceModal({
                   href={source.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-12 py-2 inline-flex items-center gap-1.5 underline font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="min-h-12 min-w-12 py-2 inline-flex items-center gap-1.5 underline font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   <span>{source.label}</span>
                   <ExternalLink className="w-3 h-3" aria-hidden="true" />

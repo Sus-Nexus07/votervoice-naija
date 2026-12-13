@@ -27,7 +27,7 @@ export default function Home() {
             href="https://ai4elections.risenetworks.org"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs font-bold bg-[#E0F2FE] text-[#0369A1] px-3.5 py-2 rounded-xl hover:bg-[#BAE6FD] transition-colors"
+            className="inline-flex items-center min-h-12 min-w-12 text-xs font-bold bg-[#E0F2FE] text-[#0369A1] px-3.5 py-2 rounded-xl hover:bg-[#BAE6FD] transition-colors"
           >
             Hackathon Portal &rarr;
           </a>

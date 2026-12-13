@@ -100,7 +100,9 @@ describe('Accessibility & High-Contrast Audit (PR 10)', () => {
     assert.ok(modalSource.includes('getStepTabIndex(selected)'));
     assert.ok(modalSource.includes("event.key === 'Tab'"));
     assert.ok(modalSource.includes('grid-cols-2 sm:grid-cols-5'));
-    assert.ok(modalSource.includes('min-h-12 py-2 inline-flex'));
+    assert.ok(modalSource.includes('min-h-12 min-w-12 py-2 inline-flex'));
+    const pageSource = readProjectSource('src/app/page.tsx');
+    assert.ok(pageSource.includes('min-h-12 min-w-12'));
     assert.ok(modalSource.includes('focus-visible:outline'));
     assert.ok(cssSource.includes('prefers-reduced-motion: reduce'));
     assert.ok(cssSource.includes('data-high-contrast="true"'));
