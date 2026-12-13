@@ -22,13 +22,13 @@
 ## Evaluation
 > **Honesty notice:** The **90% top-1 target was NOT met**. Retrieval numbers below come from **author-written queries (`calibration.csv`) evaluated with leave-one-out** on `feat/retrieval-recall`. Private `final_test.csv` is **NOT YET MEASURED**.
 
-| Slice (`calibration.csv`, LOO) | n | Top-1 (`thr=0.45`) | Top-1 (`thr=0.65`) | Notes |
+| Slice (`calibration.csv`, LOO) | n | Top-1 (`thr=0.50`, chosen) | Top-1 (`thr=0.65`, prior) | Notes |
 |---|---|---|---|---|
-| `in_scope` overall | 45 | 60.0% | 20.0% | False-fallback: 40.0% (`0.45`), 80.0% (`0.65`); wrong-intent: 0.0% |
-| `en` (`in_scope`) | 15 | 80% | 33% | Author-written queries |
+| `in_scope` overall | 45 | 53.3% | 20.0% | False-fallback: 46.7% (`0.50`), 80.0% (`0.65`); wrong-intent: 0.0% |
+| `en` (`in_scope`) | 15 | 73% | 33% | Author-written queries |
 | `pcm` (`in_scope`) | 15 | 73% | 27% | Author-written queries; native review `TODO` |
-| `ha` (`in_scope`) | 15 | 27% | 0% | Author-written queries; native review `TODO` |
-| `near_miss` false-accept | 20 | 10.0% | 0.0% | `unrelated` (`n=10`) false-accept: 0.0% at both `0.45` and `0.65` |
+| `ha` (`in_scope`) | 15 | 13% | 0% | Author-written queries; native review `TODO` |
+| `near_miss` false-accept | 20 | 5.0% | 0.0% | 1 borderline row (`C072`, `0.5750`); `unrelated` (`n=10`) FA: 0.0% |
 | `final_test.csv` | — | NOT YET MEASURED | NOT YET MEASURED | Reserved for single final run |
 
 ## Error analysis
@@ -36,12 +36,12 @@
 - **False-positive / false-negative impact:** False negatives return the explicit fallback (`"I do not have verified official INEC information regarding this query..."`), which is safe; false positives on `near_miss` queries risk returning an off-topic verified rule.
 
 ## Fairness and bias
-- **Disparities found:** English (`80%` at `0.45`) and Pidgin (`73%`) substantially outperform Hausa (`27%` at `0.45`), and Yoruba/Igbo are not yet served.
+- **Disparities found:** English (`73%` at `0.50`) and Pidgin (`73%`) substantially outperform Hausa (`13%` at `0.50`), and Yoruba/Igbo are not yet served.
 - **Mitigations:** ASCII/Hausa-hook folding (`ɓ/ɗ/ƙ/ƴ`), explicit fallback on low confidence, and native-review gates before recording audio or serving `approved_intents.csv`.
 
 ## Uncertainty and abstention
 - `retrieve_verified_intents` computes peak cosine similarity across reference utterances per intent (`0.0`–`1.0`).
-- If `top_score < SIMILARITY_THRESHOLD` (code default `0.65` on `develop`; `0.45` calibrated proposal), `/api/query` abstains with `intent_id="fallback_no_match"`, `fallback=True`, and `confidence=round(top_score, 4)`.
+- If `top_score < SIMILARITY_THRESHOLD` (chosen calibrated default `0.50` on `feat/retrieval-recall`; `0.65` prior default on `develop`), `/api/query` abstains with `intent_id="fallback_no_match"`, `fallback=True`, and `confidence=round(top_score, 4)`.
 
 ## Human oversight
 - All served answers are static strings reviewed in source control (no LLM generation).
