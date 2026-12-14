@@ -5,10 +5,12 @@ import {
   buildNextSessionPath,
   canSubmitUssdChoice,
   classifyResponseInputKey,
+  detectUssdLanguage,
   isInvalidMenuSelectionResponse,
   resolveUssdSubmissionResult,
   shouldApplyUssdResponse,
   shouldClearSubmittingGuard,
+  SIMULATED_CALL_LABEL,
 } from './PhoneSimulator';
 
 describe('PhoneSimulator USSD invalid-input recovery and path management', () => {
@@ -213,5 +215,13 @@ describe('PhoneSimulator physical keyboard submission and input guards', () => {
   it('10. prevents a stale request finally block from clearing a newer session submission guard', () => {
     assert.equal(shouldClearSubmittingGuard(3, 2), false);
     assert.equal(shouldClearSubmittingGuard(3, 3), true);
+  });
+
+  it('11. labels 0800 audio as simulated and detects USSD screen language', () => {
+    assert.ok(SIMULATED_CALL_LABEL.toLowerCase().includes('simulated'));
+    assert.ok(SIMULATED_CALL_LABEL.toLowerCase().includes('not a live number'));
+    assert.equal(detectUssdLanguage('1*2'), 'en');
+    assert.equal(detectUssdLanguage('2*1'), 'pcm');
+    assert.equal(detectUssdLanguage('3*4'), 'ha');
   });
 });

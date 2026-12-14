@@ -11,6 +11,7 @@ export interface VoiceAudioPrompt {
   audioPath: string | null;
   promptText: string;
   assetStatus: 'pending-asset' | 'ready';
+  language?: 'en' | 'pcm' | 'ha';
 }
 
 export interface VoicePlaybackState {
@@ -21,18 +22,23 @@ export interface VoicePlaybackState {
 }
 
 /**
- * Single manifest for 0800 toll-free voice prompts.
- * Expected asset format: 10 high-clarity MP3 clips (~15-20s each) in Hausa and Nigerian Pidgin
- * placed in `frontend/public/audio/`. No filenames are fabricated prior to asset delivery.
+ * Single manifest for simulated 0800 audio prompts (demo only, not a live toll-free number).
+ * Expected asset format: MP3 clips in `frontend/public/audio/{intent_id}_{lang}.mp3`.
+ * No filenames are fabricated prior to asset delivery.
  */
 export const VOICE_AUDIO_MANIFEST: Record<'welcome', VoiceAudioPrompt> = {
   welcome: {
     id: 'welcome',
     audioPath: null,
-    promptText: 'Welcome to VoterVoice Naija. Voice prompts will be connected using the approved audio files.',
+    promptText: 'Welcome to VoterVoice Naija. Simulated 0800 audio demo (not a live number).',
     assetStatus: 'pending-asset',
+    language: 'en',
   },
 };
+
+export function resolveIntentAudioPath(intentId: string, lang: 'en' | 'pcm' | 'ha'): string {
+  return `/audio/${intentId}_${lang}.mp3`;
+}
 
 export function resolveVoicePrompt(key: string): VoiceAudioPrompt {
   if (key === 'welcome') {
@@ -112,6 +118,17 @@ export function createVoicePlaybackController<
 
   const speakFallback = (prompt: VoiceAudioPrompt, callGeneration: number) => {
     if (callGeneration !== generation) return;
+
+    // Never speak Pidgin or Hausa text with a non-matching browser voice; show transcript instead.
+    if (prompt.language === 'pcm' || prompt.language === 'ha') {
+      deps.onStateChange({
+        status: 'ended',
+        source: 'none',
+        promptText: prompt.promptText,
+        errorMessage: null,
+      });
+      return;
+    }
 
     const synth = deps.getSpeechSynthesis?.() ?? null;
     if (!synth || !deps.createUtterance) {
