@@ -175,6 +175,10 @@ class SlidingWindowRateLimiter:
         self._requests[client_id] = valid_ts
         return True
 
+    def reset(self) -> None:
+        """Clear tracked request windows (used by test fixtures)."""
+        self._requests.clear()
+
 rate_limiter = SlidingWindowRateLimiter(max_requests=30, window_seconds=60)
 
 class SessionManager:
@@ -249,12 +253,27 @@ async def lifespan(app: FastAPI):
         )
     yield
 
+_IS_PRODUCTION = os.getenv("ENVIRONMENT", "development").strip().lower() == "production"
+
 app = FastAPI(
     title="VoterVoice Naija - Civic AI & Telephony Backend",
     description="Offline-resilient, multilingual electoral information engine for Nigeria's 2026/2027 civic processes.",
     version="1.0.0",
     lifespan=lifespan,
+    docs_url=None if _IS_PRODUCTION else "/docs",
+    redoc_url=None if _IS_PRODUCTION else "/redoc",
+    openapi_url=None if _IS_PRODUCTION else "/openapi.json",
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    """Attach baseline defensive HTTP security headers to all API responses."""
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    return response
 
 # CORS Configuration (Strict Origins: Localhost & Vercel Preview/Production)
 DEFAULT_ORIGINS = [
@@ -972,6 +991,14 @@ async def voice_callback(
     direction: Optional[str] = Form("Inbound"),
     dtmfDigits: Optional[str] = Form(None),
 ):
+    client_ip = get_client_ip(request)
+    if not rate_limiter.is_allowed(f"voice_ip:{client_ip}", max_requests=120):
+        return Response(
+            content='<Response><Say voice="en-US">Rate limit exceeded. Please redial shortly.</Say><Hangup/></Response>',
+            media_type="application/xml",
+            status_code=429,
+        )
+
     # Support both Form Data (Africa's Talking Voice API) and JSON (Web Simulator)
     content_type = request.headers.get("content-type", "")
     if "application/json" in content_type:
@@ -1129,7 +1156,10 @@ async def voice_callback(
 # Multilingual Retrieval Engine Query Endpoint
 # POST /api/query
 @app.post("/api/query", response_model=QueryResponse)
-def query_knowledge_base(payload: QueryRequest):
+def query_knowledge_base(payload: QueryRequest, request: Request):
+    client_ip = get_client_ip(request)
+    if not rate_limiter.is_allowed(f"query_ip:{client_ip}", max_requests=120):
+        raise HTTPException(status_code=429, detail="Rate limit exceeded. Please try again shortly.")
     start = time.time()
     lang = payload.language if payload.language in ["en", "pcm", "ha"] else "en"
     top_k = max(1, payload.top_k or 3)
