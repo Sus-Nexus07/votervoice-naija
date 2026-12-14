@@ -1,5 +1,13 @@
 # Submission Deliverables Index
 
+## TODO FOR HUMANS
+Only items nobody has supplied yet:
+- **Live URLs:** Production Vercel frontend URL and Render backend URL (`docs/JUDGES_GUIDE.md`).
+- **Native reviewers:** Native Nigerian Pidgin (`pcm`) and Hausa (`ha`) reviewer names & sign-off (`docs/LANGUAGE_SUPPORT.md`).
+- **Legal / source sign-offs:** `approved_intents.csv` legal verification and media source for the `16 January 2027` timetable date (`docs/PROBLEM_STATEMENT.md`).
+- **Participant agreement & Code of Conduct:** Signed status for Team Zeniva.
+- **Demo video link:** Final `<= 3 min` demonstration video URL.
+
 | Deliverable | Repo Path | Status | Owner |
 | --- | --- | --- | --- |
 | Working prototype | `backend/main.py`, `frontend/` | **DRAFT** (verified locally; live Render/Vercel `TODO`) | Adeyemi / Olalekan / Hollujay |

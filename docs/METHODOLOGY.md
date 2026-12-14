@@ -22,7 +22,7 @@ Numbers below come strictly from [docs/EVIDENCE.md](EVIDENCE.md):
   - `near_miss` (`n=20`): **`5.0%`** false-accept (1 borderline row `C072`, score `0.5750`); `unrelated` (`n=10`): **`0.0%`** false-accept.
 - **Live `/api/query` (`0.50`, `calibration.csv`):** `en 29/29`, `pcm 28/28`, `ha 26/27`; `p50=0.79ms`, `p95=1.61ms` (note: `in_scope` `45/45` is in-sample due to `query_examples.csv`; LOO `53.3%` is the non-leaking estimate).
 - **Held-out set (`final_test.csv`):** `NOT YET MEASURED`.
-- **Automated suite:** `92 passed, 1 skipped` (live Redis skipped); `19/19` USSD/simulator contract checks pass; `pip-audit` reports `0` known backend CVEs.
+- **Automated suite:** `93 passed, 1 skipped` (live Redis skipped); `19/19` USSD/simulator contract checks pass; `pip-audit` reports `0` known backend CVEs.
 
 ## 4. Limitations & Ethics
 - **90% top-1 target NOT met:** Hausa recall (`13%` LOO at `0.50`) and paraphrase coverage remain limited; `yo` and `ig` are planned only and not served.
