@@ -1,5 +1,5 @@
 # 🗳️ VoterVoice Naija
-### *Inclusive, Multilingual & Offline-Resilient Civic Technology for All Nigerians*
+### *Multilingual Civic Information Prototype (USSD Sandbox & Web Simulator)*
 
 [![Hackathon: #AI4Elections](https://img.shields.io/badge/Hackathon-%23AI4Elections%20Track%203-008751?style=for-the-badge)](https://ai4elections.risenetworks.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-E07A5F?style=for-the-badge)](LICENSE)
@@ -8,7 +8,7 @@
 
 **VoterVoice Naija** is designed to widen electoral access by delivering verified statutory information and ballot-protection guidance to rural, non-literate, and PWD citizens across Nigeria.
 
-Built as a **prototype demonstrated on the Africa's Talking Sandbox** (`*384*24#` USSD and toll-free IVR voice concepts) alongside an interactive browser-based 2G feature-phone simulator, the platform delivers verified intent retrieval in **English, Nigerian Pidgin, and Hausa** (with **Yoruba** and **Igbo** seeded in the curated FAQ dataset for expansion). All answers are strictly grounded in the **Electoral Act 2026** and INEC Regulations, with zero live LLM text generation.
+Built as an **independent hackathon prototype (not affiliated with or endorsed by INEC)** demonstrated on the Africa's Talking Sandbox (`*384*24#` sandbox USSD and simulated IVR voice concepts; no live toll-free carrier line) alongside an interactive browser-based 2G feature-phone simulator, the platform delivers verified intent retrieval in **English, Nigerian Pidgin, and Hausa** (with **Yoruba** and **Igbo** seeded in the curated FAQ dataset as planned languages; see [`docs/LANGUAGE_SUPPORT.md`](docs/LANGUAGE_SUPPORT.md)). All answers are strictly grounded in the **Electoral Act 2026** and INEC Regulations, with zero live LLM text generation.
 
 ---
 
