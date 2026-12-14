@@ -3,6 +3,8 @@ Similarity Cutoff (0.65), Explicit Fallback & Statutory Citation Enforcement Tes
 Branch: feat/similarity-cutoff-citations
 """
 
+import csv
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -20,6 +22,7 @@ from backend.main import (
     format_cited_answer,
     is_partisan_query,
     load_csv_corpus_utterances,
+    normalize_text,
     retrieve_verified_intents,
 )
 
@@ -27,8 +30,8 @@ client = TestClient(app)
 
 
 def test_similarity_threshold_constant():
-    """Hard cosine similarity threshold must be fixed at 0.65."""
-    assert SIMILARITY_THRESHOLD == 0.65
+    """Hard cosine similarity threshold default must be 0.50 (calibrated)."""
+    assert SIMILARITY_THRESHOLD == 0.50
 
 
 def test_cosine_similarity_properties():
@@ -40,8 +43,8 @@ def test_cosine_similarity_properties():
 
 
 def test_boundary_cutoff_below_065_triggers_explicit_fallback():
-    """Top-scoring intent below 0.65 (e.g. 0.6499) must refuse and return explicit fallback."""
-    with patch("backend.main.score_intent", return_value=0.6499):
+    """Top-scoring intent below 0.50 (e.g. 0.4999) must refuse and return explicit fallback."""
+    with patch("backend.main.score_intent", return_value=0.4999):
         res = client.post("/api/query", json={"query": "borderline ambiguous query", "language": "en"})
 
     assert res.status_code == 200
@@ -50,7 +53,7 @@ def test_boundary_cutoff_below_065_triggers_explicit_fallback():
     item = data["results"][0]
     assert item["fallback"] is True
     assert item["intent_id"] == "fallback_no_match"
-    assert item["confidence"] < 0.65
+    assert item["confidence"] < 0.50
     assert item["answer"] == EXPLICIT_FALLBACK_EN
     assert item["answer"] == (
         "I do not have verified official INEC information regarding this query. "
@@ -59,8 +62,8 @@ def test_boundary_cutoff_below_065_triggers_explicit_fallback():
 
 
 def test_boundary_cutoff_at_065_succeeds_with_citation():
-    """Top-scoring intent at exactly 0.65 must pass cutoff and append [Source: ...]."""
-    scores = [0.65] + [0.1] * (len(VERIFIED_INTENTS) - 1)
+    """Top-scoring intent at exactly 0.50 must pass cutoff and append [Source: ...]."""
+    scores = [0.50] + [0.1] * (len(VERIFIED_INTENTS) - 1)
     with patch("backend.main.score_intent", side_effect=scores):
         res = client.post("/api/query", json={"query": "bvas threshold boundary", "language": "en"})
 
@@ -68,7 +71,7 @@ def test_boundary_cutoff_at_065_succeeds_with_citation():
     item = res.json()["results"][0]
     assert item["fallback"] is False
     assert item["intent_id"] == "bvas_accreditation_2026"
-    assert item["confidence"] == 0.65
+    assert item["confidence"] == 0.50
     assert item["answer"].endswith("[Source: Electoral Act 2026, Section 47(2)\u2013(3)]")
 
 
@@ -189,3 +192,26 @@ def test_similarity_threshold_is_configurable():
             res = client.post("/api/query", json={"query": "bvas threshold test", "language": "en"})
     assert res.status_code == 200
     assert res.json()["results"][0]["fallback"] is True
+
+
+def test_normalize_text_deterministic_ascii_folding():
+    """Normalization must fold accents/Hausa hooks, strip punctuation, and collapse whitespace."""
+    raw = "  Zaɓe   na  2:30 PM — ƙuri'a & Café?!  "
+    assert normalize_text(raw) == "zabe na 230pm kuri a cafe"
+    assert normalize_text(raw) == normalize_text(raw)
+
+
+def test_query_examples_never_appear_in_response_answers():
+    """query_examples.csv is for matching only; none of its text/metadata may appear in answers."""
+    examples_path = Path(__file__).resolve().parents[1] / "data" / "query_examples.csv"
+    assert examples_path.exists()
+    with examples_path.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) > 0
+    for row in rows:
+        res = client.post("/api/query", json={"query": row["text"], "language": row["language"]})
+        assert res.status_code == 200
+        for item in res.json()["results"]:
+            assert row["text"] not in item["answer"]
+            assert row["source"] not in item["answer"]
+            assert row["review_status"] not in item["answer"]

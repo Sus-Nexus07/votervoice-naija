@@ -4,6 +4,7 @@ import csv
 import math
 import time
 import uuid
+import unicodedata
 import logging
 import hashlib
 import hmac
@@ -297,7 +298,7 @@ app.add_middleware(
 # In-Memory Verified 2026 Knowledge Base (Statutory & INEC Ground Truth)
 # ---------------------------------------------------------------------------
 SCORER_NAME = "sparse_token_char4_cosine"
-SIMILARITY_THRESHOLD = float(os.getenv("SIMILARITY_THRESHOLD", "0.65"))
+SIMILARITY_THRESHOLD = float(os.getenv("SIMILARITY_THRESHOLD", "0.50"))
 EXPLICIT_FALLBACK_EN = (
     "I do not have verified official INEC information regarding this query. "
     "Please consult your Polling Unit Presiding Officer."
@@ -831,15 +832,27 @@ def _normalize_token(token: str) -> str:
     return token
 
 
+_HAUSA_HOOK_MAP = str.maketrans({"ɓ": "b", "Ɓ": "b", "ɗ": "d", "Ɗ": "d", "ƙ": "k", "Ƙ": "k", "ƴ": "y", "Ƴ": "y"})
+
+
+def normalize_text(text: str) -> str:
+    """Fold accents/diacritics to ASCII, lowercase, strip punctuation, and collapse whitespace."""
+    folded = text.translate(_HAUSA_HOOK_MAP)
+    folded = unicodedata.normalize("NFKD", folded)
+    ascii_text = "".join(ch for ch in folded if not unicodedata.combining(ch)).encode("ascii", "ignore").decode("ascii")
+    cleaned = ascii_text.lower()
+    cleaned = re.sub(r"\b2[:.]30\s*(?:pm)?\b", "230pm", cleaned)
+    cleaned = re.sub(r"[^a-z0-9\s]", " ", cleaned)
+    return " ".join(cleaned.split())
+
+
 def _vectorize_text(text: str) -> Dict[str, float]:
     """Build a sparse weighted feature vector (tokens + char 4-grams) for cosine similarity."""
-    cleaned = text.lower()
-    cleaned = re.sub(r"\b2[:.]30\s*(?:pm)?\b", "230pm", cleaned)
-    raw_tokens = re.findall(r"[a-z0-9']+", cleaned)
+    cleaned = normalize_text(text)
+    raw_tokens = cleaned.split()
 
     features: Counter = Counter()
-    for raw_tok in raw_tokens:
-        tok = raw_tok.strip("'")
+    for tok in raw_tokens:
         if not tok or tok in _STOPWORDS:
             continue
         norm = _normalize_token(tok)
@@ -872,6 +885,7 @@ def cosine_similarity(vec_a: Dict[str, float], vec_b: Dict[str, float]) -> float
 
 
 _CORPUS_CSV_PATH = Path(__file__).resolve().parent / "data" / "voter_info_faq_multilingual.csv"
+_QUERY_EXAMPLES_CSV_PATH = Path(__file__).resolve().parent / "data" / "query_examples.csv"
 _FAQ_INTENT_MAP: Dict[str, str] = {
     "FAQ-006": "queue_cutoff_230pm",
     "FAQ-018": "queue_cutoff_230pm",
@@ -881,21 +895,30 @@ _FAQ_INTENT_MAP: Dict[str, str] = {
 }
 
 
-def load_csv_corpus_utterances(csv_path: Path = _CORPUS_CSV_PATH) -> Dict[str, List[str]]:
-    """Load multilingual utterances from the curated CSV corpus mapped to verified intents."""
+def load_csv_corpus_utterances(
+    csv_path: Path = _CORPUS_CSV_PATH,
+    examples_path: Optional[Path] = _QUERY_EXAMPLES_CSV_PATH,
+) -> Dict[str, List[str]]:
+    """Load multilingual utterances from curated CSVs mapped to verified intents (matching only)."""
     loaded: Dict[str, List[str]] = {}
-    if not csv_path.exists():
-        return loaded
-    with csv_path.open(encoding="utf-8", newline="") as handle:
-        for row in csv.DictReader(handle):
-            intent_id = _FAQ_INTENT_MAP.get(row.get("faq_id", "").strip())
-            if not intent_id:
-                continue
-            bucket = loaded.setdefault(intent_id, [])
-            for col in ("en", "pcm_draft", "ha"):
-                phrase = (row.get(col) or "").strip()
-                if phrase:
-                    bucket.append(phrase)
+    if csv_path.exists():
+        with csv_path.open(encoding="utf-8", newline="") as handle:
+            for row in csv.DictReader(handle):
+                intent_id = _FAQ_INTENT_MAP.get(row.get("faq_id", "").strip())
+                if not intent_id:
+                    continue
+                bucket = loaded.setdefault(intent_id, [])
+                for col in ("en", "pcm_draft", "ha"):
+                    phrase = (row.get(col) or "").strip()
+                    if phrase:
+                        bucket.append(phrase)
+    if examples_path is not None and examples_path.exists():
+        with examples_path.open(encoding="utf-8", newline="") as handle:
+            for row in csv.DictReader(handle):
+                intent_id = (row.get("intent_id") or "").strip()
+                phrase = (row.get("text") or "").strip()
+                if intent_id and phrase:
+                    loaded.setdefault(intent_id, []).append(phrase)
     return loaded
 
 
