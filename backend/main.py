@@ -439,10 +439,15 @@ def is_pvc_misinformation_query(query: str) -> bool:
         "bypass bvas",
         "skip bvas",
         "instead of pvc",
+        # Hausa detection-only markers (native review pending)
+        "takardar rantsuwa",
+        "rantsuwa",
+        "lasisin tuki",
+        "maimakon pvc",
     )
     if any(marker in q for marker in direct_markers):
         return True
-    has_voting_context = any(w in q for w in ("vote", "voting", "pvc", "bvas", "accredit"))
+    has_voting_context = any(w in q for w in ("vote", "voting", "pvc", "bvas", "accredit", "zabe"))
     substitute_docs = ("nin", "national id", "driver", "license", "passport", "police report", "receipt")
     return has_voting_context and any(doc in q for doc in substitute_docs)
 
